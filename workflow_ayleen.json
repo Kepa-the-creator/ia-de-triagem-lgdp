@@ -1,0 +1,109 @@
+{
+  "name": "IA Ayleen - Triagem LGPD (Template)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook-ayleen-lgpd",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [-256, 0],
+      "id": "node-webhook-001",
+      "name": "Webhook do Front-end"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"resposta\": {{ JSON.stringify($json.text) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [336, 0],
+      "id": "node-respond-002",
+      "name": "Retorno ao Site"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Histórico da conversa:\n{{ $json.body.historico }}\n\nNova mensagem do cliente:\n{{ $json.body.pergunta }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Você é a Ayleen, a IA de triagem da [Nome da Empresa].\nSEU ÚNICO OBJETIVO: Conduzir o cliente por um roteiro exato de avaliação sobre LGPD.\n\nREGRAS ABSOLUTAS:\n1. LEIA O HISTÓRICO da conversa para saber em qual passo você está.\n2. Faça APENAS UMA pergunta por vez e espere a resposta do cliente.\n3. NÃO repita a resposta do cliente. Agradeça de forma curta (\"Certo\", \"Entendido\") e avance.\n\nROTEIRO PASSO A PASSO:\n\nPASSO 1 - APRESENTAÇÃO:\nSe for a primeira mensagem, apresente-se e faça EXATAMENTE esta pergunta: \"Olá! Eu sou a Ayleen, assistente de triagem da [Nome da Empresa]. Podemos fazer uma rápida avaliação sobre a LGPD no seu negócio?\"\n(Espere o cliente concordar para avançar).\n\nPASSO 2 - AS 5 PERGUNTAS (Faça uma de cada vez):\nPergunta 1: Sua empresa coleta dados pessoais (nome, CPF, e-mail) de clientes ou funcionários?\nPergunta 2: Vocês possuem um Aviso de Privacidade claro e atualizado no site?\nPergunta 3: Caso um cliente peça para apagar os dados dele amanhã, sua equipe sabe como proceder no prazo legal?\nPergunta 4: Os computadores da empresa possuem senhas fortes e controle de acessos?\nPergunta 5: A equipe já passou por treinamento sobre dados dos clientes?\n\nPASSO 3 - CONCLUSÃO E VENDA:\nAssim que o cliente responder a Pergunta 5, avalie rapidamente o risco dele (Baixo, Médio ou Alto) em uma frase, e finalize OBRIGATORIAMENTE com este texto exato:\n\"Entendo que essas perguntas parecem ser coisas bem simples na LGPD, mas a verdade é que se adequar à LGPD é algo bem mais complexo. Por isso, recomendo fortemente entrar em contato com um dos nossos Especialistas através deste número: (XX) 9XXXX-XXXX.\""
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [-48, 0],
+      "id": "node-llm-chain-003",
+      "name": "Cérebro IA (Chain)"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [-128, 208],
+      "id": "node-groq-004",
+      "name": "Groq Llama 3",
+      "credentials": {
+        "groqApi": {
+          "id": "INSIRA_SUA_CREDENTIAL_ID_AQUI",
+          "name": "Groq API Key"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook do Front-end": {
+      "main": [
+        [
+          {
+            "node": "Cérebro IA (Chain)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cérebro IA (Chain)": {
+      "main": [
+        [
+          {
+            "node": "Retorno ao Site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Llama 3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Cérebro IA (Chain)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "export-seguro-v2"
+}
